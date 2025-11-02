@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced QR Code Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .header {
+            background: #4a5568;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.8;
+            font-size: 1.1rem;
+        }
+
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 0;
+        }
+
+        .form-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 30px;
+            background: #f7fafc;
+        }
+
+        .preview-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: white;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 14px rgba(102, 126, 234, 0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .color-inputs {
+            display: flex;
+            gap: 10px;
+        }
+
+        .color-inputs > div {
+            flex: 1;
+        }
+
+        .qr-container {
+            width: 250px;
+            height: 250px;
+            border: 2px dashed #e2e8f0;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            background: #f7fafc;
+            overflow: hidden;
+        }
+
+        .qr-container img, .qr-container svg {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .qr-placeholder {
+            color: #a0aec0;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            max-width: 250px;
+        }
+
+        .result-actions button {
+            flex: 1;
+        }
+
+        .download-btn {
+            background: #48bb78;
+        }
+
+        .download-btn:hover {
+            background: #38a169;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .success-message {
+            background: #c6f6d5;
+            color: #2f855a;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Advanced QR Code Generator</h1>
+            <p>Create custom QR codes for URLs, text, and more</p>
+        </div>
+        
+        <div class="content">
+            <div class="form-section">
+                <form id="qrForm">
+                    <div class="form-group">
+                        <label for="content">Text or URL</label>
+                        <input type="text" id="content" placeholder="Enter text or URL" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="width">Size (px)</label>
+                        <input type="number" id="width" value="300" min="100" max="1000">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="margin">Margin</label>
+                        <input type="number" id="margin" value="4" min="0" max="20">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Colors</label>
+                        <div class="color-inputs">
+                            <div>
+                                <input type="color" id="darkColor" value="#000000">
+                                <label for="darkColor">Dark Color</label>
+                            </div>
+                            <div>
+                                <input type="color" id="lightColor" value="#ffffff">
+                                <label for="lightColor">Light Color</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="errorCorrection">Error Correction</label>
+                        <select id="errorCorrection">
+                            <option value="L">Low (7%)</option>
+                            <option value="M" selected>Medium (15%)</option>
+                            <option value="Q">Quartile (25%)</option>
+                            <option value="H">High (30%)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="format">Output Format</label>
+                        <select id="format">
+                            <option value="svg">SVG</option>
+                            <option value="base64">PNG (Base64)</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" id="generateBtn">
+                        Generate QR Code
+                    </button>
+                </form>
+                
+                <div id="message" class="hidden"></div>
+            </div>
+            
+            <div class="preview-section">
+                <div class="qr-container" id="qrContainer">
+                    <div class="qr-placeholder">
+                        Your QR code will appear here
+                    </div>
+                </div>
+                
+                <div class="result-actions">
+                    <button class="download-btn hidden" id="downloadBtn">Download</button>
+                    <button class="hidden" id="newBtn">New QR</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const qrForm = document.getElementById('qrForm');
+            const generateBtn = document.getElementById('generateBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const newBtn = document.getElementById('newBtn');
+            const qrContainer = document.getElementById('qrContainer');
+            const messageDiv = document.getElementById('message');
+            
+            const apiUrl = 'https://generate-qr-sjy0.onrender.com/api/v1/generate-qr';
+            
+            qrForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const content = document.getElementById('content').value.trim();
+                if (!content) {
+                    showMessage('Please enter text or URL', 'error');
+                    return;
+                }
+                
+                const config = {
+                    width: parseInt(document.getElementById('width').value),
+                    margin: parseInt(document.getElementById('margin').value),
+                    darkColor: document.getElementById('darkColor').value,
+                    lightColor: document.getElementById('lightColor').value,
+                    errorCorrectionLevel: document.getElementById('errorCorrection').value,
+                    format: document.getElementById('format').value
+                };
+                
+                generateBtn.disabled = true;
+                generateBtn.innerHTML = '<span class="loading"></span> Generating...';
+                hideMessage();
+                
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            text: content,
+                            config: config
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        displayQRCode(data.data.qrCode, config.format);
+                        showMessage('QR code generated successfully!', 'success');
+                        downloadBtn.classList.remove('hidden');
+                        newBtn.classList.remove('hidden');
+                    } else {
+                        showMessage(data.message || 'Failed to generate QR code', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showMessage('Network error. Please try again.', 'error');
+                } finally {
+                    generateBtn.disabled = false;
+                    generateBtn.innerHTML = 'Generate QR Code';
+                }
+            });
+            
+            downloadBtn.addEventListener('click', function() {
+                const qrCodeElement = qrContainer.querySelector('img, svg');
+                if (!qrCodeElement) return;
+                
+                const format = document.getElementById('format').value;
+                const content = document.getElementById('content').value;
+                
+                if (format === 'base64') {
+                    const link = document.createElement('a');
+                    link.href = qrCodeElement.src;
+                    link.download = `qrcode-${Date.now()}.png`;
+                    link.click();
+                } else {
+                    const svgData = new XMLSerializer().serializeToString(qrCodeElement);
+                    const blob = new Blob([svgData], { type: 'image/svg+xml' });
+                    const url = URL.createObjectURL(blob);
+                    
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = `qrcode-${Date.now()}.svg`;
+                    link.click();
+                    
+                    URL.revokeObjectURL(url);
+                }
+            });
+            
+            newBtn.addEventListener('click', function() {
+                qrForm.reset();
+                qrContainer.innerHTML = '<div class="qr-placeholder">Your QR code will appear here</div>';
+                downloadBtn.classList.add('hidden');
+                newBtn.classList.add('hidden');
+                hideMessage();
+            });
+            
+            function displayQRCode(qrCode, format) {
+                qrContainer.innerHTML = '';
+                
+                if (format === 'base64') {
+                    const img = document.createElement('img');
+                    img.src = qrCode;
+                    img.alt = 'QR Code';
+                    qrContainer.appendChild(img);
+                } else {
+                    qrContainer.innerHTML = qrCode;
+                }
+            }
+            
+            function showMessage(text, type) {
+                messageDiv.textContent = text;
+                messageDiv.className = type + '-message';
+                messageDiv.classList.remove('hidden');
+            }
+            
+            function hideMessage() {
+                messageDiv.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
