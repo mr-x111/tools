@@ -1,10 +1,21 @@
 <!DOCTYPE html>
-<html lang="ar" dir="ltr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Advanced QR Code Generator</title>
+    <title>Multi-Source Search Engine</title>
     <style>
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #6b8cbc;
+            --accent-color: #ff6b6b;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -13,416 +24,205 @@
         }
 
         body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
             min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-
-        .container {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
-            overflow: hidden;
-            width: 100%;
-            max-width: 900px;
-        }
-
-        .header {
-            background: #4a5568;
-            color: white;
-            padding: 30px;
-            text-align: center;
-        }
-
-        .header h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-        }
-
-        .header p {
-            opacity: 0.8;
-            font-size: 1.1rem;
-        }
-
-        .content {
-            display: flex;
-            flex-wrap: wrap;
-            padding: 0;
-        }
-
-        .form-section {
-            flex: 1;
-            min-width: 300px;
-            padding: 30px;
-            background: #f7fafc;
-        }
-
-        .preview-section {
-            flex: 1;
-            min-width: 300px;
-            padding: 30px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: white;
+            padding: 40px 20px;
+            color: var(--dark-color);
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 40px;
+            margin-bottom: 30px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            color: var(--secondary-color);
+            font-size: 1.1rem;
+        }
+
+        .search-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
         }
 
         .form-group {
-            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
 
         label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: #2d3748;
+            font-weight: 500;
+            color: var(--dark-color);
         }
 
-        input, select, button {
-            width: 100%;
+        input, select {
             padding: 12px 15px;
-            border: 2px solid #e2e8f0;
-            border-radius: 10px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
             font-size: 1rem;
-            transition: all 0.3s ease;
+            transition: var(--transition);
         }
 
         input:focus, select:focus {
             outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(74, 111, 165, 0.2);
         }
 
-        button {
-            background: #667eea;
+        .search-btn {
+            background-color: var(--primary-color);
             color: white;
             border: none;
+            padding: 12px 20px;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 500;
             cursor: pointer;
-            font-weight: 600;
+            transition: var(--transition);
             margin-top: 10px;
         }
 
-        button:hover {
-            background: #5a6fd8;
+        .search-btn:hover {
+            background-color: var(--secondary-color);
             transform: translateY(-2px);
-            box-shadow: 0 7px 14px rgba(102, 126, 234, 0.2);
         }
 
-        button:active {
-            transform: translateY(0);
-        }
-
-        button:disabled {
-            background: #a0aec0;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
-
-        .color-inputs {
-            display: flex;
-            gap: 10px;
-        }
-
-        .color-inputs > div {
-            flex: 1;
-        }
-
-        .qr-container {
-            width: 250px;
-            height: 250px;
-            border: 2px dashed #e2e8f0;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 25px;
-            background: #f7fafc;
-            overflow: hidden;
-        }
-
-        .qr-container img, .qr-container svg {
-            max-width: 100%;
-            max-height: 100%;
-        }
-
-        .qr-placeholder {
-            color: #a0aec0;
+        footer {
             text-align: center;
-            padding: 20px;
+            margin-top: 30px;
+            color: var(--secondary-color);
+            font-size: 0.9rem;
         }
 
-        .result-actions {
-            display: flex;
-            gap: 10px;
-            width: 100%;
-            max-width: 250px;
-        }
-
-        .result-actions button {
-            flex: 1;
-        }
-
-        .download-btn {
-            background: #48bb78;
-        }
-
-        .download-btn:hover {
-            background: #38a169;
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        .loading {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 3px solid rgba(255,255,255,.3);
-            border-radius: 50%;
-            border-top-color: white;
-            animation: spin 1s ease-in-out infinite;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        .error-message {
-            background: #fed7d7;
-            color: #c53030;
-            padding: 12px;
-            border-radius: 8px;
-            margin-top: 15px;
-            text-align: center;
-        }
-
-        .success-message {
-            background: #c6f6d5;
-            color: #2f855a;
-            padding: 12px;
-            border-radius: 8px;
-            margin-top: 15px;
-            text-align: center;
-        }
-
-        @media (max-width: 768px) {
-            .content {
-                flex-direction: column;
-            }
-            
-            .header h1 {
-                font-size: 2rem;
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
             }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <h1>Advanced QR Code Generator</h1>
-            <p>Create custom QR codes for URLs, text, and more</p>
-        </div>
+        <header>
+            <h1>Multi-Source Search</h1>
+            <p class="subtitle">Search across multiple search engines with one click</p>
+        </header>
         
-        <div class="content">
-            <div class="form-section">
-                <form id="qrForm">
-                    <div class="form-group">
-                        <label for="content">Text or URL</label>
-                        <input type="text" id="content" placeholder="Enter text or URL" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="width">Size (px)</label>
-                        <input type="number" id="width" value="300" min="100" max="1000">
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="margin">Margin</label>
-                        <input type="number" id="margin" value="4" min="0" max="20">
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>Colors</label>
-                        <div class="color-inputs">
-                            <div>
-                                <input type="color" id="darkColor" value="#000000">
-                                <label for="darkColor">Dark Color</label>
-                            </div>
-                            <div>
-                                <input type="color" id="lightColor" value="#ffffff">
-                                <label for="lightColor">Light Color</label>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="errorCorrection">Error Correction</label>
-                        <select id="errorCorrection">
-                            <option value="L">Low (7%)</option>
-                            <option value="M" selected>Medium (15%)</option>
-                            <option value="Q">Quartile (25%)</option>
-                            <option value="H">High (30%)</option>
-                        </select>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="format">Output Format</label>
-                        <select id="format">
-                            <option value="svg">SVG</option>
-                            <option value="base64">PNG (Base64)</option>
-                        </select>
-                    </div>
-                    
-                    <button type="submit" id="generateBtn">
-                        Generate QR Code
-                    </button>
-                </form>
-                
-                <div id="message" class="hidden"></div>
+        <form class="search-form" id="searchForm">
+            <div class="form-group">
+                <label for="searchKeyword">Search Keyword</label>
+                <input type="text" id="searchKeyword" placeholder="Enter your search query" required>
             </div>
             
-            <div class="preview-section">
-                <div class="qr-container" id="qrContainer">
-                    <div class="qr-placeholder">
-                        Your QR code will appear here
-                    </div>
-                </div>
-                
-                <div class="result-actions">
-                    <button class="download-btn hidden" id="downloadBtn">Download</button>
-                    <button class="hidden" id="newBtn">New QR</button>
-                </div>
+            <div class="form-group">
+                <label for="searchEngine">Search Engine</label>
+                <select id="searchEngine" required>
+                    <option value="">Select a search engine</option>
+                    <option value="google">Google</option>
+                    <option value="bing">Microsoft Bing</option>
+                    <option value="yahoo">Yahoo</option>
+                    <option value="duckduckgo">DuckDuckGo</option>
+                    <option value="yandex">Yandex</option>
+                    <option value="baidu">Baidu</option>
+                    <option value="ask">Ask.com</option>
+                    <option value="aol">AOL</option>
+                </select>
             </div>
-        </div>
+            
+            <button type="submit" class="search-btn">Search</button>
+        </form>
     </div>
+    
+    <footer>
+        <p>Multi-Source Search Engine</p>
+    </footer>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const qrForm = document.getElementById('qrForm');
-            const generateBtn = document.getElementById('generateBtn');
-            const downloadBtn = document.getElementById('downloadBtn');
-            const newBtn = document.getElementById('newBtn');
-            const qrContainer = document.getElementById('qrContainer');
-            const messageDiv = document.getElementById('message');
+        const searchEngines = [
+            { id: 'google', name: 'Google', url: 'https://www.google.com/search?q=' },
+            { id: 'bing', name: 'Microsoft Bing', url: 'https://www.bing.com/search?q=' },
+            { id: 'yahoo', name: 'Yahoo', url: 'https://search.yahoo.com/search?p=' },
+            { id: 'duckduckgo', name: 'DuckDuckGo', url: 'https://duckduckgo.com/?q=' },
+            { id: 'yandex', name: 'Yandex', url: 'https://yandex.com/search/?text=' },
+            { id: 'baidu', name: 'Baidu', url: 'https://www.baidu.com/s?wd=' },
+            { id: 'ask', name: 'Ask.com', url: 'https://www.ask.com/web?q=' },
+            { id: 'aol', name: 'AOL', url: 'https://search.aol.com/aol/search?q=' }
+        ];
+
+        const searchForm = document.getElementById('searchForm');
+        const searchKeyword = document.getElementById('searchKeyword');
+        const searchEngine = document.getElementById('searchEngine');
+
+        function handleSearch(event) {
+            event.preventDefault();
             
-            const apiUrl = 'https://generate-qr-sjy0.onrender.com/api/v1/generate-qr';
+            const keyword = searchKeyword.value.trim();
+            const engineId = searchEngine.value;
             
-            qrForm.addEventListener('submit', async function(e) {
-                e.preventDefault();
+            if (!keyword || !engineId) {
+                alert('Please enter a search keyword and select a search engine.');
+                return;
+            }
+            
+            const engine = searchEngines.find(e => e.id === engineId);
+            if (engine) {
+                window.location.href = engine.url + encodeURIComponent(keyword);
+            }
+        }
+
+        function handleUrlParameters() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const searchParam = urlParams.get('search');
+            const engineParam = urlParams.get('engine');
+            
+            if (searchParam) {
+                searchKeyword.value = searchParam;
+            }
+            
+            if (engineParam) {
+                const engine = searchEngines.find(e => 
+                    e.id === engineParam.toLowerCase() || 
+                    e.name.toLowerCase().includes(engineParam.toLowerCase())
+                );
                 
-                const content = document.getElementById('content').value.trim();
-                if (!content) {
-                    showMessage('Please enter text or URL', 'error');
-                    return;
-                }
-                
-                const config = {
-                    width: parseInt(document.getElementById('width').value),
-                    margin: parseInt(document.getElementById('margin').value),
-                    darkColor: document.getElementById('darkColor').value,
-                    lightColor: document.getElementById('lightColor').value,
-                    errorCorrectionLevel: document.getElementById('errorCorrection').value,
-                    format: document.getElementById('format').value
-                };
-                
-                generateBtn.disabled = true;
-                generateBtn.innerHTML = '<span class="loading"></span> Generating...';
-                hideMessage();
-                
-                try {
-                    const response = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({
-                            text: content,
-                            config: config
-                        })
-                    });
+                if (engine) {
+                    searchEngine.value = engine.id;
                     
-                    const data = await response.json();
-                    
-                    if (data.success) {
-                        displayQRCode(data.data.qrCode, config.format);
-                        showMessage('QR code generated successfully!', 'success');
-                        downloadBtn.classList.remove('hidden');
-                        newBtn.classList.remove('hidden');
-                    } else {
-                        showMessage(data.message || 'Failed to generate QR code', 'error');
+                    if (searchParam) {
+                        window.location.href = engine.url + encodeURIComponent(searchParam);
                     }
-                } catch (error) {
-                    console.error('Error:', error);
-                    showMessage('Network error. Please try again.', 'error');
-                } finally {
-                    generateBtn.disabled = false;
-                    generateBtn.innerHTML = 'Generate QR Code';
-                }
-            });
-            
-            downloadBtn.addEventListener('click', function() {
-                const qrCodeElement = qrContainer.querySelector('img, svg');
-                if (!qrCodeElement) return;
-                
-                const format = document.getElementById('format').value;
-                const content = document.getElementById('content').value;
-                
-                if (format === 'base64') {
-                    const link = document.createElement('a');
-                    link.href = qrCodeElement.src;
-                    link.download = `qrcode-${Date.now()}.png`;
-                    link.click();
-                } else {
-                    const svgData = new XMLSerializer().serializeToString(qrCodeElement);
-                    const blob = new Blob([svgData], { type: 'image/svg+xml' });
-                    const url = URL.createObjectURL(blob);
-                    
-                    const link = document.createElement('a');
-                    link.href = url;
-                    link.download = `qrcode-${Date.now()}.svg`;
-                    link.click();
-                    
-                    URL.revokeObjectURL(url);
-                }
-            });
-            
-            newBtn.addEventListener('click', function() {
-                qrForm.reset();
-                qrContainer.innerHTML = '<div class="qr-placeholder">Your QR code will appear here</div>';
-                downloadBtn.classList.add('hidden');
-                newBtn.classList.add('hidden');
-                hideMessage();
-            });
-            
-            function displayQRCode(qrCode, format) {
-                qrContainer.innerHTML = '';
-                
-                if (format === 'base64') {
-                    const img = document.createElement('img');
-                    img.src = qrCode;
-                    img.alt = 'QR Code';
-                    qrContainer.appendChild(img);
-                } else {
-                    qrContainer.innerHTML = qrCode;
                 }
             }
-            
-            function showMessage(text, type) {
-                messageDiv.textContent = text;
-                messageDiv.className = type + '-message';
-                messageDiv.classList.remove('hidden');
-            }
-            
-            function hideMessage() {
-                messageDiv.classList.add('hidden');
-            }
-        });
+        }
+
+        function init() {
+            searchForm.addEventListener('submit', handleSearch);
+            handleUrlParameters();
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
     </script>
 </body>
 </html>
